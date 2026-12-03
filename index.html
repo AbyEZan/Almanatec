@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>*{box-sizing:border-box}:root{color-scheme:light dark}body{margin:0}[hidden]{display:none!important}</style>
 <title>Almanatec</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2310201a'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='28' fill='%238fdc6a'%3E%26gt;_%26lt;%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono:wght@400;700&display=swap">
 <style>
 /* Pizarrón verde arriba, hoja de cuaderno abajo; pestañas y listas por fecha */
@@ -22,7 +23,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;st
 nav button[aria-current="page"],.sub button[aria-current="page"]{background:var(--acc);color:var(--on)}
 nav .priv{display:none}
 .sub{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-@media (min-width:860px){
+@media (min-width:980px){
  header .wrap{max-width:1100px}
  header{height:60px;display:flex;align-items:center;position:sticky;top:0;z-index:4}
  header .wrap{width:100%}
@@ -71,31 +72,48 @@ td input{width:80px}
 @media (min-width:600px){.horario{grid-template-columns:48px repeat(5,minmax(0,1fr))}.semilla{font-size:12px;min-height:54px}}
 @media (prefers-reduced-motion:reduce){.semilla::before{transition:none}}
 /* aire de sitio de distribución Linux: barra oscura, portada, terminal */
-:root{--bg:#f4f5f7;--card:#fff;--fg:#1c2128;--mut:#5b6472;--line:#dde1e7;--board:#161b22;--chalk:#f0f3f6;--acc:#2563c9;--on:#fff;--tiza:#5aa9ff;--disp:Ubuntu,system-ui,sans-serif;--body:Ubuntu,system-ui,sans-serif;--mono:"Ubuntu Mono",ui-monospace,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--card:#161b22;--fg:#e6edf3;--mut:#9aa5b1;--line:#30363d;--acc:#6cb0ff;--on:#08121f}}
-h1{font:700 1.4rem/1 var(--mono)}h1::before{content:">_ ";color:var(--tiza)}
+:root{--bg:#f4f5f7;--card:#fff;--fg:#1c2128;--mut:#5b6472;--line:#dde1e7;--board:#10201a;--chalk:#f0f3f6;--acc:#1c7a47;--on:#fff;--tiza:#8fdc6a;--disp:Ubuntu,system-ui,sans-serif;--body:Ubuntu,system-ui,sans-serif;--mono:"Ubuntu Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c120f;--card:#15201a;--fg:#e6edf3;--mut:#9aa5b1;--line:#30363d;--acc:#68d391;--on:#08150e}}
+h1{font:700 1.4rem/1 var(--mono)}h1::before{content:">_< ";color:var(--tiza)}
 h2{display:flex;align-items:center;gap:10px}h2::after{content:"";flex:1;height:1px;background:var(--line)}
-.portada{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:center;background:linear-gradient(135deg,#161b22,#1d3557);color:#f0f3f6;border-radius:12px;padding:24px;margin-bottom:28px}
+.portada{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:center;background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#f0f3f6;border-radius:12px;padding:24px;margin-bottom:28px}
 .portada strong{display:block;font:700 clamp(2.2rem,7vw,3.2rem)/1.05 var(--disp);margin-bottom:16px}
-.portada .btn{background:transparent;color:#f0f3f6;border-color:#ffffff55}.portada .pri{background:#2563c9;border-color:#2563c9}
-.terminal{background:#0b0e13;border:1px solid #ffffff22;border-radius:8px;overflow:hidden;font:clamp(13px,3.6vw,15px)/1.6 var(--mono);min-width:0}
-.terminal .barra{display:flex;gap:6px;padding:8px 10px;background:#242a33}
+.portada .btn{background:transparent;color:#f0f3f6;border-color:#ffffff55}.portada .pri{background:var(--btnh);border-color:var(--btnh)}
+.terminal{background:var(--term);border:1px solid #ffffff22;border-radius:8px;overflow:hidden;font:clamp(13px,3.6vw,15px)/1.6 var(--mono);min-width:0}
+.terminal .barra{display:flex;gap:6px;padding:8px 10px;background:var(--termbar)}
 .terminal i{width:10px;height:10px;border-radius:50%;background:#7d8794}
 .terminal pre{margin:0;padding:12px 14px;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
 .terminal .cmd{color:#7ee787}
 .menu button{border-top:3px solid var(--acc)}
 .btn,.menu button,form{border-radius:8px}
 .fecha{font-family:var(--mono)}
+.texto{max-width:65ch;margin:0 0 24px}
+.menu div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:8px;padding:16px}
+.menu div b{display:block}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}
+.calc label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.calc output{grid-column:1/-1;font:700 1.3rem var(--mono);color:var(--acc)}
+/* verde fuera de clases, azul durante clases */
+:root{--hero1:#10201a;--hero2:#1f5138;--btnh:#1c7a47;--term:#09110d;--termbar:#22332b}
+:root.en-clase{--board:#161b22;--acc:#2563c9;--tiza:#5aa9ff;--hero1:#161b22;--hero2:#1d3557;--btnh:#2563c9;--term:#0b0e13;--termbar:#242a33}
+@media (prefers-color-scheme:dark){:root.en-clase:not([data-theme="light"]){--acc:#6cb0ff;--on:#08121f}}
+header,.portada,.pri,nav button{transition:background-color .6s}
+.hojas{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.hojas i{position:absolute;top:-40px;width:18px;height:18px;border-radius:0 100%;background:#4caf50;opacity:.7;animation:caer linear infinite}
+@keyframes caer{to{transform:translate(70px,calc(100vh + 80px)) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.hojas{display:none}}
 footer{border-top:1px solid var(--line);color:var(--mut);font:14px var(--mono);padding-block:16px 96px;text-align:center}
 main.wrap{padding-bottom:40px}
-@media (min-width:860px){footer{padding-block:16px}}
+@media (min-width:980px){footer{padding-block:16px}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><h1>Almanatec</h1></div></header>
 <nav id="nav" aria-label="Secciones"></nav>
 <main class="wrap"><div id="estado" role="status"></div><div id="sub"></div><div id="vista"></div></main>
-<footer>almanatec · semestre 1A · ago–dic 2026</footer>
+<footer></footer>
+<div class="hojas" aria-hidden="true" hidden></div>
+<script src="config.js"></script>
 <script>
 const S={tareas:[],eventos:[],avisos:[],alumnos:[],asistencia:[],evaluaciones:[]};
 const PRIV=["alumnos","asistencia","evaluaciones"];
@@ -167,36 +185,53 @@ function calificaciones(){
 }
 
 function ir(k){tab=k;edit=null;porBorrar="";render(true);scrollTo(0,0)}
-/* horario 1A, ago-dic 2026 */
-const MAT={I:["Inglés","#ffff00","#006b2d"],T:["Tutoría","#ffff00","#b00000"],C:["Cálculo Dif.","#b8cce4"],E:["Estruct. Discretas","#b7dee8"],H:["Comunic. Humana","#d8e4bc"],F:["Fund. Ciberseg.","#c4bd97"],D:["Desarr. Sustent.","#ffff00"],A:["Taller de Ética","#fcd5b4"],R:["Receso","#daeef3"]};
-const HORARIO=[ /* filas desde las 07:00; columnas lunes a viernes */
- "I:Lab 1|I:Lab 1|I:Lab 1|I:Salón 1|I:Lab 1","C:ISC 1|E:ISC 1|H:ISC 2|I:Salón 1|C:ISC 1","T:ISC 2|E:ISC 1|H:ISC 2|F:ISC 1|C:ISC 1",
- "R|R|F:Cómp. 4|R|D:Cómp. 3","F:Cómp. 2|D:Cómp. 3|F:Cómp. 4|D:Cómp. 4|","F:Cómp. 2|D:Cómp. 3|R|D:Cómp. 4|",
- "E:Cómp. 4|A:ISC 2|C:Cómp. 3|A:Cómp. 4|","E:Cómp. 4|A:ISC 2|C:Cómp. 3|A:Cómp. 4|","H:ISC 2||||"].map(f=>f.split("|"));
+/* todo lo propio del grupo viene de config.js */
+const MAT=CONFIG.materias,INI=CONFIG.horaInicio,HORARIO=CONFIG.horario.map(f=>f.split("|"));
+document.title=CONFIG.nombre;
+document.querySelector("h1").textContent=CONFIG.nombre;
+document.querySelector("footer").textContent=[CONFIG.nombre,"proyecto integrador de "+CONFIG.materiaProyecto,CONFIG.grupo,CONFIG.periodo].join(" · ");
+for(let i=0;i<18;i++){const l=document.createElement("i");l.style.cssText="left:"+(i*5.6)+"%;animation-duration:"+(7+i%5*1.6)+"s;animation-delay:-"+(i*1.3%9)+"s;background:"+["#4caf50","#8bc34a","#2e7d32","#c0a23a"][i%4];document.querySelector(".hojas").append(l)}
+function hayClase(a){const d=(a.getDay()+6)%7,c=HORARIO[a.getHours()-INI]?.[d];return !!c&&d<CONFIG.dias.length&&!CONFIG.libres.includes(c.split(":")[0])}
+function tema(){document.documentElement.classList.toggle("en-clase",hayClase(new Date()))}
+tema();setInterval(tema,1000);
 /* fracción transcurrida de una casilla; la semana se reinicia el lunes a las 00:00 */
 function avance(d,hora,ahora){const dow=(ahora.getDay()+6)%7,t=ahora.getHours()+ahora.getMinutes()/60+ahora.getSeconds()/3600;return dow>d?1:dow<d?0:Math.min(1,Math.max(0,t-hora))}
 function pintar(el,ahora){const p=avance(+el.dataset.d,+el.dataset.h,ahora);el.style.setProperty("--falta",((1-p)*100).toFixed(3)+"%");el.classList.toggle("ahora",p>0&&p<1)}
 function horario(){
- const ahora=new Date(),celdas=[h("div"),...["Lun","Mar","Mié","Jue","Vie"].map(d=>h("div",{className:"dh"},d))];
- HORARIO.forEach((fila,i)=>{const hora=7+i;celdas.push(h("div",{className:"hr"},hora+":00"));fila.forEach((c,d)=>{
+ const ahora=new Date(),celdas=[h("div"),...CONFIG.dias.map(d=>h("div",{className:"dh"},d))];
+ HORARIO.forEach((fila,i)=>{const hora=INI+i;celdas.push(h("div",{className:"hr"},hora+":00"));fila.slice(0,CONFIG.dias.length).forEach((c,d)=>{
   if(!c){celdas.push(h("div"));return}
   const [k,salon]=c.split(":"),[nombre,color,tinta]=MAT[k],el=h("div",{className:"semilla"},h("b",null,nombre),salon?h("span",null,salon):null);
   el.style.setProperty("--c",color);if(tinta)el.firstChild.style.color=tinta;el.dataset.d=d;el.dataset.h=hora;pintar(el,ahora);celdas.push(el)})});
- return [h("h2",null,"Horario de la semana"),h("div",{className:"horario"},...celdas)];
+ return [h("h2",null,"Horario de la semana"),h("div",{className:"horario",style:"grid-template-columns:34px repeat("+CONFIG.dias.length+",minmax(0,1fr))"},...celdas)];
 }
 setInterval(()=>{const a=new Date();document.querySelectorAll(".semilla").forEach(e=>pintar(e,a))},1000);
 function estadoClase(){
  const a=new Date(),d=(a.getDay()+6)%7,t=a.getHours()+a.getMinutes()/60;
  const ver=(i)=>{const c=HORARIO[i]?.[d];if(!c)return null;const [k,sal]=c.split(":");return MAT[k][0]+(sal?" · "+sal:"")};
- const i=Math.floor(t)-7,ahora=i>=0?ver(i):null;
- let sig=null;for(let j=Math.max(0,i+1);j<HORARIO.length&&!sig;j++)if(ver(j))sig=(7+j)+":00  "+ver(j);
+ const i=Math.floor(t)-INI,ahora=i>=0?ver(i):null;
+ let sig=null;for(let j=Math.max(0,i+1);j<HORARIO.length&&!sig;j++)if(ver(j))sig=(INI+j)+":00  "+ver(j);
  return "ahora:     "+(ahora||"sin clase")+"\nsigue:     "+(sig||"nada más por hoy");
 }
 setInterval(()=>{const e=$("estado-clase");if(e)e.textContent=estadoClase()},1000);
 function portada(){
  return h("div",{className:"portada"},
-  h("div",null,h("strong",null,"Almanatec"),h("div",{className:"fila"},h("button",{type:"button",className:"btn pri",textContent:"Ver tareas",onclick:()=>ir("tareas")}),h("button",{type:"button",className:"btn",textContent:"Ver calendario",onclick:()=>ir("eventos")}))),
-  h("div",{className:"terminal"},h("div",{className:"barra","aria-hidden":"true"},h("i"),h("i"),h("i")),h("pre",null,h("span",{className:"cmd"},"$ almanatec --clase\n"),h("span",{id:"estado-clase"},estadoClase()))));
+  h("div",null,h("strong",null,CONFIG.nombre),h("div",{className:"fila"},h("button",{type:"button",className:"btn pri",textContent:"Ver tareas",onclick:()=>ir("tareas")}),h("button",{type:"button",className:"btn",textContent:"Ver calendario",onclick:()=>ir("eventos")}),h("button",{type:"button",className:"btn",textContent:"El proyecto",onclick:()=>ir("proyecto")}))),
+  h("div",{className:"terminal"},h("div",{className:"barra","aria-hidden":"true"},h("i"),h("i"),h("i")),h("pre",null,h("span",{className:"cmd"},"$ "+CONFIG.nombre.toLowerCase()+" --clase\n"),h("span",{id:"estado-clase"},estadoClase()))));
+}
+const calc={al:"",ho:"",se:""};
+function proyecto(){
+ const p=t=>h("p",{className:"texto"},t),tarjetas=l=>h("div",{className:"menu"},...l.map(([t,d])=>h("div",null,h("b",null,t),h("span",null,d))));
+ const res=h("output",{id:"c-res"});
+ const calcular=()=>{const v=[calc.al,calc.ho,calc.se];res.textContent=v.every(x=>x!==""&&+x>=0)?"≈ "+Math.round(v[0]*v[1]*v[2]).toLocaleString("es-MX")+" hojas que podrían no imprimirse":"Llena los tres datos."};
+ const dato=(k,t)=>h("label",null,t,h("input",{type:"number",min:0,id:"c-"+k,value:calc[k],oninput:e=>{calc[k]=e.target.value;calcular()}}));
+ calcular();
+ return [h("h2",null,"¿Qué es un proyecto integrador?"),p("Es un conjunto de actividades relacionadas, con inicio, desarrollo y cierre, para identificar y resolver un problema del contexto aplicando lo aprendido en una o varias materias."),
+  h("h2",null,"Nuestro problema"),p(CONFIG.problema),
+  h("h2",null,"Aporte esperado"),tarjetas(CONFIG.aportes),
+  h("h2",null,"Objetivos de Desarrollo Sostenible"),tarjetas(CONFIG.ods),
+  h("h2",null,"Calcula el papel"),h("form",{className:"calc",onsubmit:e=>e.preventDefault()},dato("al","Estudiantes"),dato("ho","Hojas por estudiante a la semana"),dato("se","Semanas"),res),
+  p("Es una estimación con los datos que escribas, no una medición. Lo digital también consume energía.")];
 }
 function inicio(){
  const h0=hoy(),prox=c=>S[c].filter(i=>i.fecha>=h0).sort((a,b)=>a.fecha.localeCompare(b.fecha));
@@ -214,23 +249,24 @@ function inicio(){
  return [portada(),...horario(),h("h2",null,"Resumen"),h("div",{className:"menu"},...op),...bloque("Próximas entregas",t,"No hay entregas pendientes."),...bloque("Próximos exámenes y actividades",e,"No hay fechas próximas."),...bloque("Avisos recientes",av,"No hay avisos por ahora."),...(owner?respaldos():[])];
 }
 function render(limpio){
+ document.querySelector(".hojas").hidden=tab!=="proyecto";
  const priv=[["asistencia","Asistencia","M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h8"],["calificaciones","Calificaciones","M5 20V11M12 20V4M19 20v-6"],["alumnos","Lista","M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"]];
- const base=[["inicio","Inicio","M3 11l9-8 9 8M5 10v10h14V10"],["tareas","Tareas","M7 3h10v18H7zM10 8h4M10 12h4"],["eventos","Calendario","M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"],["avisos","Avisos","M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"]];
+ const base=[["inicio","Inicio","M3 11l9-8 9 8M5 10v10h14V10"],["tareas","Tareas","M7 3h10v18H7zM10 8h4M10 12h4"],["eventos","Calendario","M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"],["avisos","Avisos","M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"],["proyecto","Proyecto","M5 19c0-9 6-14 15-14 0 9-5 15-12 15-2 0-3-1-3-1zM5 20c3-5 6-8 10-10"]];
  const enGrupo=priv.some(p=>p[0]===tab);
  const boton=([k,t,d],clase,activo)=>{const b=h("button",{type:"button",className:clase,onclick:()=>ir(k)});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';b.append(h("span",null,t));if(activo)b.setAttribute("aria-current","page");return b};
  $("nav").replaceChildren(...base.map(x=>boton(x,"",tab===x[0])),...(owner?[...priv.map(x=>boton(x,"priv",tab===x[0])),boton(["asistencia","Mi grupo","M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 4a4 4 0 010 7M18 15a6 6 0 014 6"],"grupo",enGrupo)]:[]));
  $("sub").replaceChildren(...(enGrupo?[h("div",{className:"sub"},...priv.map(([k,t])=>{const b=h("button",{type:"button",className:"btn",textContent:t,onclick:()=>ir(k)});if(tab===k)b.setAttribute("aria-current","page");return b}))]:[]));
  const v=$("vista"),prev={},foco=document.activeElement?.id;
  if(!limpio)v.querySelectorAll("form [id]").forEach(e=>prev[e.id]=e.value);
- v.replaceChildren(...(SEC[tab]?publica(tab):{inicio,asistencia,calificaciones,alumnos}[tab]()));
+ v.replaceChildren(...(SEC[tab]?publica(tab):{inicio,proyecto,asistencia,calificaciones,alumnos}[tab]()));
  for(const id in prev)if($(id))$(id).value=prev[id];
  if(!limpio&&foco)$(foco)?.focus();
 }
 render();
 /* Datos: lo público sale de datos.json; lo que se edita se guarda en este navegador */
-const CLAVE="almanatec",PUB=["tareas","eventos","avisos"],oyentes={};
+const CLAVE="almanatec:"+CONFIG.id,PUB=["tareas","eventos","avisos"],oyentes={};
 let datos={actualizado:0};
-const leerLocal=()=>{try{return JSON.parse(localStorage.getItem(CLAVE))}catch(e){return null}};
+const leerLocal=()=>{try{return JSON.parse(localStorage.getItem(CLAVE)||(CONFIG.id==="1a-2026b"?localStorage.getItem("almanatec"):null))}catch(e){return null}};
 const emitir=c=>oyentes[c]?.({docs:Object.entries(datos[c]||{}).map(([id,v])=>({id,data:()=>v}))});
 function escribir(p,valor){
  const partes=p.split("/"),id=partes.pop(),c=partes.pop();
@@ -243,21 +279,23 @@ const doc=p=>({id:p.split("/").pop(),set:async v=>escribir(p,v),delete:async()=>
 const almacen={doc,collection:p=>({doc:id=>doc(p+"/"+(id||Date.now().toString(36)+Math.random().toString(36).slice(2,7))),add:async function(v){await this.doc().set(v)},onSnapshot:f=>{const c=p.split("/").pop();oyentes[c]=f;emitir(c)}})};
 function descargar(nombre,contenido){const a=h("a",{href:URL.createObjectURL(new Blob([JSON.stringify(contenido,null,1)],{type:"application/json"})),download:nombre});document.body.append(a);a.click();a.remove()}
 function respaldos(){
- const publico={actualizado:datos.actualizado};PUB.forEach(c=>publico[c]=datos[c]||{});
+ const publico={grupo:CONFIG.id,actualizado:datos.actualizado};PUB.forEach(c=>publico[c]=datos[c]||{});
  const archivo=h("input",{type:"file",accept:".json,application/json",id:"f-archivo","aria-label":"Restaurar respaldo",onchange:async e=>{
   try{const d=JSON.parse(await e.target.files[0].text());if(!d||![...PUB,...PRIV].some(c=>c in d))throw 0;
+   if(d.grupo&&d.grupo!==CONFIG.id)throw 0;
    const nuevo={...datos,...d};localStorage.setItem(CLAVE,JSON.stringify(nuevo));datos=nuevo;[...PUB,...PRIV].forEach(emitir);aviso("Respaldo restaurado.")}
-  catch(x){aviso("Ese archivo no es un respaldo de Almanatec.")}}});
+  catch(x){aviso("Ese archivo no es un respaldo de este grupo.")}}});
  return [h("h2",null,"Publicar y respaldar"),
   h("p",null,"Tus cambios están solo en este dispositivo. Para que el grupo los vea, descarga datos.json y súbelo a GitHub."),
   h("div",{className:"fila"},h("button",{type:"button",className:"btn pri",textContent:"Descargar datos.json",onclick:()=>descargar("datos.json",publico)}),
-   h("button",{type:"button",className:"btn",textContent:"Descargar respaldo privado",onclick:()=>descargar("respaldo-privado-almanatec.json",datos)})),
+   h("button",{type:"button",className:"btn",textContent:"Descargar respaldo privado",onclick:()=>descargar("respaldo-privado-"+CONFIG.id+".json",{...datos,grupo:CONFIG.id})})),
   h("p",{className:"mut"},"El respaldo privado incluye nombres, asistencia y calificaciones. No lo subas a GitHub."),
   h("p",null,"Restaurar respaldo: ",archivo)];
 }
 (async()=>{
  let remoto=null;
  try{const res=await fetch("datos.json",{cache:"no-store"});if(res.ok)remoto=await res.json()}catch(e){}
+ if(remoto?.grupo&&remoto.grupo!==CONFIG.id)remoto=null;
  owner=location.hash==="#editar";
  const local=owner?leerLocal():null;
  datos={actualizado:0,...remoto,...local};

@@ -99,7 +99,7 @@ h2{display:flex;align-items:center;gap:10px}h2::after{content:"";flex:1;height:1
 @media (prefers-color-scheme:dark){:root.en-clase:not([data-theme="light"]){--acc:#6cb0ff;--on:#08121f}}
 header,.portada,.pri,nav button{transition:background-color .6s}
 .hojas{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}
-.hojas i{position:absolute;top:-40px;width:18px;height:18px;border-radius:0 100%;background:#4caf50;opacity:.7;animation:caer linear infinite}
+.hojas i{position:absolute;top:-40px;width:22px;height:22px;background:center/contain no-repeat;opacity:.85;animation:caer linear infinite}
 @keyframes caer{to{transform:translate(70px,calc(100vh + 80px)) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.hojas{display:none}}
 /* movimiento: solo si el dispositivo no pide reducirlo */
@@ -127,6 +127,10 @@ header,.portada,.pri,nav button{transition:background-color .6s}
  .btn:hover{transform:translateY(-2px)}
  .semilla:hover{transform:scale(1.06);box-shadow:0 4px 12px #0003}
 }
+/* día festivo: guirnalda y saludo */
+.guirnalda{display:none}
+.fiesta .guirnalda{display:block;height:12px;background:linear-gradient(90deg,var(--btnh) 0 24px,var(--tiza) 24px) 0 0/48px 100%;-webkit-mask:radial-gradient(circle at 50% 0,#000 11px,#0000 12px) 0 0/24px 100%;mask:radial-gradient(circle at 50% 0,#000 11px,#0000 12px) 0 0/24px 100%}
+.saludo{background:var(--btnh);color:#fff;border-radius:8px;padding:12px 16px;margin-bottom:12px;font:700 1.15rem var(--disp);text-align:center}
 footer{border-top:1px solid var(--line);color:var(--mut);font:14px var(--mono);padding-block:16px 96px;text-align:center}
 main.wrap{padding-bottom:40px}
 @media (min-width:980px){footer{padding-block:16px}}
@@ -134,11 +138,13 @@ main.wrap{padding-bottom:40px}
 </head>
 <body>
 <header><div class="wrap"><h1>Almanatec</h1></div></header>
+<div class="guirnalda" aria-hidden="true"></div>
 <nav id="nav" aria-label="Secciones"></nav>
 <main class="wrap"><div id="estado" role="status"></div><div id="sub"></div><div id="vista"></div></main>
 <footer></footer>
 <div class="hojas" aria-hidden="true" hidden></div>
 <script src="config.js"></script>
+<script src="temas.js"></script>
 <script>
 const S={tareas:[],eventos:[],avisos:[],alumnos:[],asistencia:[],evaluaciones:[]};
 const PRIV=["alumnos","asistencia","evaluaciones"];
@@ -218,9 +224,24 @@ const MAT=CONFIG.materias,INI=CONFIG.horaInicio,HORARIO=CONFIG.horario.map(f=>f.
 document.title=CONFIG.nombre;
 document.querySelector("h1").textContent=CONFIG.nombre;
 document.querySelector("footer").textContent=[CONFIG.nombre,"proyecto integrador de "+CONFIG.materiaProyecto,CONFIG.grupo,CONFIG.periodo].join(" · ");
-for(let i=0;i<18;i++){const l=document.createElement("i");l.style.cssText="left:"+(i*5.6)+"%;animation-duration:"+(7+i%5*1.6)+"s;animation-delay:-"+(i*1.3%9)+"s;background:"+["#4caf50","#8bc34a","#2e7d32","#c0a23a"][i%4];document.querySelector(".hojas").append(l)}
+/* ?fecha=MM-DD permite ver cómo se verá otro día */
+const pedida=new URLSearchParams(location.search).get("fecha");
+const diaTema=()=>/^\d\d-\d\d$/.test(pedida||"")?pedida:hoy().slice(5);
+let fiesta=null,temaDe="";
+function temporada(){
+ const f=diaTema();if(f===temaDe)return false;temaDe=f;
+ fiesta=FIESTAS.find(x=>f>=x.de&&f<=x.a)||null;
+ const est=[...ESTACIONES].reverse().find(x=>f>=x.desde)||ESTACIONES[ESTACIONES.length-1];
+ const caja=document.querySelector(".hojas");caja.replaceChildren();
+ for(let i=0;i<18;i++){const l=document.createElement("i");l.style.cssText="left:"+(i*5.6)+"%;animation-duration:"+(7+i%5*1.6)+"s;animation-delay:-"+(i*1.3%9)+"s";l.style.backgroundImage=est.figuras[i%est.figuras.length];caja.append(l)}
+ let css=$("css-fiesta");if(!css){css=document.createElement("style");css.id="css-fiesta";document.head.append(css)}
+ if(fiesta){const [o,a,b]=fiesta.colores;
+  css.textContent=":root.fiesta{--board:"+o+";--hero1:"+o+";--hero2:"+a+";--btnh:"+a+";--acc:"+a+";--tiza:"+b+";--on:#fff}@media (prefers-color-scheme:dark){:root.fiesta:not([data-theme=light]){--acc:"+b+";--on:#111}}"}
+ document.documentElement.classList.toggle("fiesta",!!fiesta);
+ return true;
+}
 function hayClase(a){const d=(a.getDay()+6)%7,c=HORARIO[a.getHours()-INI]?.[d];return !!c&&d<CONFIG.dias.length&&!CONFIG.libres.includes(c.split(":")[0])}
-function tema(){document.documentElement.classList.toggle("en-clase",hayClase(new Date()))}
+function tema(){if(temporada()&&db)render();document.documentElement.classList.toggle("en-clase",hayClase(new Date()))}
 tema();setInterval(tema,1000);
 /* fracción transcurrida de una casilla; la semana se reinicia el lunes a las 00:00 */
 function avance(d,hora,ahora){const dow=(ahora.getDay()+6)%7,t=ahora.getHours()+ahora.getMinutes()/60+ahora.getSeconds()/3600;return dow>d?1:dow<d?0:Math.min(1,Math.max(0,t-hora))}
@@ -274,7 +295,7 @@ function inicio(){
    tarjeta("alumnos","Alumnos",S.alumnos.length,"en la lista"));
  }
  const bloque=(titulo,items,vacio)=>[h("h2",null,titulo),items.length?h("ul",null,...items.slice(0,5).map(i=>h("li",null,h("div",{className:"fecha"},fecha(i.fecha)),h("div",{className:"info"},h("b",null,i.titulo||""),h("span",{className:"mut"},i.materia||i.detalle||""))))):h("div",{className:"vacio"},vacio)];
- return [portada(),...horario(),h("h2",null,"Resumen"),h("div",{className:"menu"},...op),...bloque("Próximas entregas",t,"No hay entregas pendientes."),...bloque("Próximos exámenes y actividades",e,"No hay fechas próximas."),...bloque("Avisos recientes",av,"No hay avisos por ahora."),...(owner?respaldos():[])];
+ return [fiesta&&h("div",{className:"saludo"},fiesta.saludo),portada(),...horario(),h("h2",null,"Resumen"),h("div",{className:"menu"},...op),...bloque("Próximas entregas",t,"No hay entregas pendientes."),...bloque("Próximos exámenes y actividades",e,"No hay fechas próximas."),...bloque("Avisos recientes",av,"No hay avisos por ahora."),...(owner?respaldos():[])];
 }
 function render(limpio){
  document.querySelector(".hojas").hidden=tab!=="proyecto";
@@ -286,7 +307,7 @@ function render(limpio){
  $("sub").replaceChildren(...(enGrupo?[h("div",{className:"sub"},...priv.map(([k,t])=>{const b=h("button",{type:"button",className:"btn",textContent:t,onclick:()=>ir(k)});if(tab===k)b.setAttribute("aria-current","page");return b}))]:[]));
  const v=$("vista"),prev={},foco=document.activeElement?.id;
  if(!limpio)v.querySelectorAll("form [id]").forEach(e=>prev[e.id]=e.value);
- v.replaceChildren(...(SEC[tab]?publica(tab):{inicio,proyecto,asistencia,calificaciones,alumnos}[tab]()));
+ v.replaceChildren(...(SEC[tab]?publica(tab):{inicio,proyecto,asistencia,calificaciones,alumnos}[tab]()).filter(Boolean));
  for(const id in prev)if($(id))$(id).value=prev[id];
  if(!limpio&&foco)$(foco)?.focus();
 }

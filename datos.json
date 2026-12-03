@@ -1,1 +1,5 @@
-{"actualizado":0,"tareas":{},"eventos":{},"avisos":{Almatec 0.7 beta ha sido lanzado ✨}}
+{"actualizado":0,"tareas":{},"eventos":{},"avisos":{"lanzamiento-07beta": {
+   "titulo": "Lanzamiento de Almanatec 0.7 beta",
+   "fecha": "2026-12-03",
+   "detalle": "Ya está disponible Almanatec versión 0.7 beta. Consulta el horario, las tareas, el calendario y los avisos del grupo. Al ser una versión beta puede tener errores: si encuentras alguno, avísanos."
+}}

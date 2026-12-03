@@ -102,6 +102,31 @@ header,.portada,.pri,nav button{transition:background-color .6s}
 .hojas i{position:absolute;top:-40px;width:18px;height:18px;border-radius:0 100%;background:#4caf50;opacity:.7;animation:caer linear infinite}
 @keyframes caer{to{transform:translate(70px,calc(100vh + 80px)) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.hojas{display:none}}
+/* movimiento: solo si el dispositivo no pide reducirlo */
+@media (prefers-reduced-motion:no-preference){
+ @keyframes subir{from{opacity:0;transform:translateY(16px)}}
+ @keyframes aparecer{from{opacity:0;transform:scale(.92)}}
+ @keyframes bajar{from{opacity:0;transform:translateY(-10px)}}
+ @keyframes saltito{40%{transform:translateY(-4px)}}
+ @keyframes parpadeo{50%{opacity:0}}
+ header h1{animation:bajar .5s ease-out backwards}
+ .entra>*{animation:subir .45s ease-out backwards}
+ .entra>:nth-child(2){animation-delay:.05s}.entra>:nth-child(3){animation-delay:.1s}.entra>:nth-child(4){animation-delay:.15s}.entra>:nth-child(n+5){animation-delay:.2s}
+ .entra .menu>*,.entra li{animation:aparecer .4s ease-out .2s backwards}
+ .entra .menu>:nth-child(2),.entra li:nth-child(2){animation-delay:.26s}.entra .menu>:nth-child(3),.entra li:nth-child(3){animation-delay:.32s}.entra .menu>:nth-child(n+4),.entra li:nth-child(n+4){animation-delay:.38s}
+ .entra .semilla{animation:aparecer .35s ease-out backwards;animation-delay:calc(var(--orden,0) * 45ms)}
+ .btn,.menu>*,nav button,.semilla{transition:transform .2s ease,box-shadow .2s ease,background-color .4s,border-color .2s,color .2s}
+ .btn:active,nav button:active,.menu button:active{transform:scale(.95)}
+ nav button[aria-current] svg{animation:saltito .4s ease}
+ .terminal pre::after{content:"_";color:#7ee787;animation:parpadeo 1s steps(1) infinite}
+ .semilla.ahora{animation:latido 2s ease-in-out infinite}
+ @keyframes latido{50%{outline-color:var(--tiza)}}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .menu>*:hover{transform:translateY(-4px);box-shadow:0 8px 20px #0002}
+ .btn:hover{transform:translateY(-2px)}
+ .semilla:hover{transform:scale(1.06);box-shadow:0 4px 12px #0003}
+}
 footer{border-top:1px solid var(--line);color:var(--mut);font:14px var(--mono);padding-block:16px 96px;text-align:center}
 main.wrap{padding-bottom:40px}
 @media (min-width:980px){footer{padding-block:16px}}
@@ -184,7 +209,10 @@ function calificaciones(){
  return out;
 }
 
-function ir(k){tab=k;edit=null;porBorrar="";render(true);scrollTo(0,0)}
+/* la entrada se anima al cambiar de sección, no en cada actualización de datos */
+let finEntrada;
+function animarEntrada(){const v=$("vista");clearTimeout(finEntrada);v.classList.remove("entra");void v.offsetWidth;v.classList.add("entra");finEntrada=setTimeout(()=>v.classList.remove("entra"),1300)}
+function ir(k){tab=k;edit=null;porBorrar="";render(true);animarEntrada();scrollTo(0,0)}
 /* todo lo propio del grupo viene de config.js */
 const MAT=CONFIG.materias,INI=CONFIG.horaInicio,HORARIO=CONFIG.horario.map(f=>f.split("|"));
 document.title=CONFIG.nombre;
@@ -202,7 +230,7 @@ function horario(){
  HORARIO.forEach((fila,i)=>{const hora=INI+i;celdas.push(h("div",{className:"hr"},hora+":00"));fila.slice(0,CONFIG.dias.length).forEach((c,d)=>{
   if(!c){celdas.push(h("div"));return}
   const [k,salon]=c.split(":"),[nombre,color,tinta]=MAT[k],el=h("div",{className:"semilla"},h("b",null,nombre),salon?h("span",null,salon):null);
-  el.style.setProperty("--c",color);if(tinta)el.firstChild.style.color=tinta;el.dataset.d=d;el.dataset.h=hora;pintar(el,ahora);celdas.push(el)})});
+  el.style.setProperty("--c",color);if(tinta)el.firstChild.style.color=tinta;el.dataset.d=d;el.dataset.h=hora;el.style.setProperty("--orden",i+d);pintar(el,ahora);celdas.push(el)})});
  return [h("h2",null,"Horario de la semana"),h("div",{className:"horario",style:"grid-template-columns:34px repeat("+CONFIG.dias.length+",minmax(0,1fr))"},...celdas)];
 }
 setInterval(()=>{const a=new Date();document.querySelectorAll(".semilla").forEach(e=>pintar(e,a))},1000);
@@ -304,7 +332,7 @@ function respaldos(){
  db=almacen;
  for(const k of Object.keys(S)){if(PRIV.includes(k)&&!owner)continue;
   db.collection(ruta(k)).onSnapshot(s=>{S[k]=s.docs.map(x=>({id:x.id,...structuredClone(x.data())}));render()})}
- render();
+ render();animarEntrada();
  if(!remoto&&!local)aviso("Todavía no se encontró datos.json, así que no hay publicaciones.");
 })();
 addEventListener("hashchange",()=>location.reload());

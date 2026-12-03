@@ -8,13 +8,7 @@ Proyecto integrador para la materia de **Desarrollo Sustentable**
 | Carrera | Ingeniería en Ciberseguridad |
 | Grupo y periodo | 1A, agosto–diciembre 2026 |
 | Docente | Wendy Joseline Alonso del Angel |
-| Integrantes | Eber Abimael Salinas Santos
-Andrew Alexander Salinas Prado
-Angel Yaen Reyes Mendez
-Bayron Guillermo Fernández Flores
-Alan Hernández Martínez
-
- |
+| Integrantes | Eber Abimael Salinas Santos,Andrew Alexander Salinas Prado,Angel Yaen Reyes Mendez,Bayron Guillermo Fernández Flores,Alan Hernández Martínez |
 
 ## ¿Qué es un proyecto integrador?
 

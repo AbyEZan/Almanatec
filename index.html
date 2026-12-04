@@ -94,6 +94,7 @@ li{background:var(--card);border-radius:18px;padding:12px;display:flex;flex-wrap
 input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;max-width:100%}
 form,.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 form{margin-bottom:14px}
+.etiqueta{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 input[type=text],textarea{flex:1 1 180px}textarea{flex-basis:100%}
 .fab{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:8px;align-items:center;border:0;border-radius:18px;padding:14px 18px;background:var(--acc);color:var(--on);font-weight:700;box-shadow:0 6px 18px #0004}
 dialog{border:0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));background:var(--card);color:var(--fg);width:100%;max-width:560px;margin:auto auto 0;border-radius:24px 24px 0 0;max-height:90%}
@@ -170,8 +171,9 @@ async function guardar(p){try{await p;aviso("");return true}catch(e){aviso("No s
 const borrar=(c,id)=>{const k=c+id;return h("button",{type:"button",className:"btn mini peligro",textContent:porBorrar===k?"Confirmar borrado":"Borrar",onclick:()=>{if(porBorrar!==k){porBorrar=k;render();return}porBorrar="";guardar(db.doc(ruta(c)+"/"+id).delete())}})};
 const campo=(name,label,type="text",extra={})=>h(type==="area"?"textarea":"input",{name,id:"f-"+name,placeholder:label,"aria-label":label,...(type==="area"?{rows:2}:{type}),...extra});
 
+const campoFecha=(name,label,extra={})=>h("label",{className:"etiqueta"},label,campo(name,label,"date",extra));
 const SEC={
- tareas:{t:"Tareas y entregas",n:"tarea",vacio:"Aún no hay tareas publicadas.",f:()=>[campo("titulo","Tarea","text",{required:true}),campo("materia","Materia"),campo("fecha","Fecha de entrega","date",{required:true}),campo("detalle","Indicaciones","area")]},
+ tareas:{t:"Tareas y entregas",n:"tarea",vacio:"Aún no hay tareas publicadas.",f:()=>[campo("titulo","Tarea","text",{required:true}),campo("materia","Materia"),campoFecha("indicacion","Fecha de indicación",{required:true,defaultValue:hoy()}),campoFecha("fecha","Fecha de entrega",{required:true}),campo("detalle","Indicaciones","area")]},
  eventos:{t:"Calendario y exámenes",n:"fecha",vacio:"Aún no hay exámenes ni actividades en el calendario.",f:()=>[h("select",{name:"materia",id:"f-materia","aria-label":"Tipo"},...["Examen","Actividad","Reunión","Día sin clases"].map(x=>h("option",{value:x},x))),campo("titulo","Nombre","text",{required:true}),campo("fecha","Fecha","date",{required:true}),campo("detalle","Detalles o temas","area")]},
  avisos:{t:"Avisos",n:"aviso",vacio:"No hay avisos por ahora.",f:()=>[campo("titulo","Título del aviso","text",{required:true}),campo("fecha","Fecha","date",{required:true,defaultValue:hoy()}),campo("detalle","Mensaje","area")]}
 };
@@ -277,7 +279,7 @@ addEventListener("popstate",e=>mostrar(e.state?.tab||"inicio"));
 function cerrarHoja(){edit=null;const d=$("hoja");if(d.open)d.close()}
 function abrirHoja(c,id){
  const s=SEC[c],d=$("hoja");edit=id||null;
- const form=h("form",{id:"form-"+c,onsubmit:async ev=>{ev.preventDefault();const v=Object.fromEntries(new FormData(form));const ref=edit?db.doc(ruta(c)+"/"+edit):db.collection(ruta(c)).doc();if(await guardar(ref.set(v)))cerrarHoja();else d.querySelector("p").textContent="No se pudo guardar en este dispositivo."}},
+ const form=h("form",{id:"form-"+c,onsubmit:async ev=>{ev.preventDefault();const v=Object.fromEntries(new FormData(form));if(c==="tareas"&&v.indicacion&&v.fecha<v.indicacion){d.querySelector("p").textContent="La entrega no puede ser antes de la fecha de indicación.";return}const ref=edit?db.doc(ruta(c)+"/"+edit):db.collection(ruta(c)).doc();if(await guardar(ref.set(v)))cerrarHoja();else d.querySelector("p").textContent="No se pudo guardar en este dispositivo."}},
   ...s.f(),h("button",{className:"btn pri",textContent:edit?"Guardar cambios":"Publicar "+s.n}),h("button",{type:"button",className:"btn",textContent:"Cancelar",onclick:cerrarHoja}));
  d.replaceChildren(h("h2",null,(edit?"Editar ":"Publicar ")+s.n),h("p",{className:"peligro",role:"alert"}),form);
  const x=S[c].find(i=>i.id===edit);if(x)for(const el of form.elements)if(el.name)el.value=x[el.name]||"";
@@ -286,7 +288,7 @@ function abrirHoja(c,id){
 
 /* ---------- listas ---------- */
 const insignia=f=>{const d=new Date(f+"T12:00");return h("div",{className:"fecha"},h("b",null,f?String(d.getDate()):"—"),f?d.toLocaleDateString("es-MX",{month:"short"}):"")};
-const tarjetaItem=(i,extra,clase)=>h("li",{className:clase||""},insignia(i.fecha),h("div",{className:"info"},h("b",null,i.titulo||""),h("span",{className:"mut"},[i.materia,i.detalle].filter(Boolean).join("\n"))),extra);
+const tarjetaItem=(i,extra,clase)=>h("li",{className:clase||""},insignia(i.fecha),h("div",{className:"info"},h("b",null,i.titulo||""),h("span",{className:"mut"},[i.materia,i.indicacion&&"Indicada: "+fecha(i.indicacion)+" · Entrega: "+fecha(i.fecha),i.detalle].filter(Boolean).join("\n"))),extra);
 function publica(c){
  const s=SEC[c],h0=hoy(),av=c==="avisos",out=[];
  if(!av)out.push(h("div",{className:"segmentos"},...[["tareas","Tareas"],["eventos","Calendario"]].map(([k,t])=>{const b=h("button",{type:"button",textContent:t,onclick:()=>{if(k===tab)return;history.replaceState({tab:k},"");mostrar(k)}});if(k===c)b.setAttribute("aria-current","page");return b})));

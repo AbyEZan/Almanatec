@@ -1,5 +1,5 @@
 /* Uso sin conexión: primero la red (para ver cambios), y la copia guardada si falla */
-const CACHE = "almanatec-0.8";
+const CACHE = "almanatec-0.8.1";
 const BASE = ["./", "index.html", "config.js", "temas.js", "datos.json", "manifest.webmanifest", "icono-192.png", "icono-512.png"];
 
 self.addEventListener("install", e => {

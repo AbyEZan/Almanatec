@@ -53,7 +53,8 @@ El desarrollo sustentable busca cubrir las necesidades del presente sin comprome
 ## La solución
 
 - Horario semanal que se llena de color conforme pasan las clases.
-- Resumen de tareas, exámenes, actividades y avisos.
+- Pantalla «Hoy» con la clase actual, resumen, tareas, calendario y avisos.
+- Interfaz de aplicación con navegación inferior.
 - Modo editor con asistencia, calificaciones y lista del grupo, guardados solo en el navegador de quien edita.
 - Diseño adaptado a celular y computadora.
 

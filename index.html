@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>*{box-sizing:border-box}:root{color-scheme:light dark}body{margin:0}[hidden]{display:none!important}</style>
 <title>Almanatec</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#10201a">
+<link rel="apple-touch-icon" href="icono-apple.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2310201a'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='28' fill='%238fdc6a'%3E%26gt;_%26lt;%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono:wght@400;700&display=swap">
 <style>
@@ -131,13 +134,20 @@ header,.portada,.pri,nav button{transition:background-color .6s}
 .guirnalda{display:none}
 .fiesta .guirnalda{display:block;height:12px;background:linear-gradient(90deg,var(--btnh) 0 24px,var(--tiza) 24px) 0 0/48px 100%;-webkit-mask:radial-gradient(circle at 50% 0,#000 11px,#0000 12px) 0 0/24px 100%;mask:radial-gradient(circle at 50% 0,#000 11px,#0000 12px) 0 0/24px 100%}
 .saludo{background:var(--btnh);color:#fff;border-radius:8px;padding:12px 16px;margin-bottom:12px;font:700 1.15rem var(--disp);text-align:center}
+.pendiente{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:2px dashed var(--acc);border-radius:8px;padding:10px 12px;margin-bottom:16px}
+.pendiente span{flex:1 1 220px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header .wrap{flex:1;min-width:0}
+#instalar{font:500 14px var(--body);background:var(--btnh);color:#fff;border:0;border-radius:8px;padding:8px 14px;margin-right:16px;cursor:pointer}
+@media (min-width:980px){#instalar{position:fixed;right:16px;bottom:16px;margin:0;z-index:6}}
+footer a{color:inherit}
 footer{border-top:1px solid var(--line);color:var(--mut);font:14px var(--mono);padding-block:16px 96px;text-align:center}
 main.wrap{padding-bottom:40px}
 @media (min-width:980px){footer{padding-block:16px}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>Almanatec</h1></div></header>
+<header><div class="wrap"><h1>Almanatec</h1></div><button type="button" id="instalar" hidden>Instalar</button></header>
 <div class="guirnalda" aria-hidden="true"></div>
 <nav id="nav" aria-label="Secciones"></nav>
 <main class="wrap"><div id="estado" role="status"></div><div id="sub"></div><div id="vista"></div></main>
@@ -305,6 +315,7 @@ function render(limpio){
  const boton=([k,t,d],clase,activo)=>{const b=h("button",{type:"button",className:clase,onclick:()=>ir(k)});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';b.append(h("span",null,t));if(activo)b.setAttribute("aria-current","page");return b};
  $("nav").replaceChildren(...base.map(x=>boton(x,"",tab===x[0])),...(owner?[...priv.map(x=>boton(x,"priv",tab===x[0])),boton(["asistencia","Mi grupo","M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 4a4 4 0 010 7M18 15a6 6 0 014 6"],"grupo",enGrupo)]:[]));
  $("sub").replaceChildren(...(enGrupo?[h("div",{className:"sub"},...priv.map(([k,t])=>{const b=h("button",{type:"button",className:"btn",textContent:t,onclick:()=>ir(k)});if(tab===k)b.setAttribute("aria-current","page");return b}))]:[]));
+ if(owner&&datos.actualizado>publicado)$("sub").prepend(h("div",{className:"pendiente",role:"status"},h("span",null,"Hay cambios que tu grupo todavía no ve. Descarga datos.json y súbelo a GitHub."),h("button",{type:"button",className:"btn pri",textContent:"Descargar datos.json",onclick:()=>descargar("datos.json",archivoPublico())})));
  const v=$("vista"),prev={},foco=document.activeElement?.id;
  if(!limpio)v.querySelectorAll("form [id]").forEach(e=>prev[e.id]=e.value);
  v.replaceChildren(...(SEC[tab]?publica(tab):{inicio,proyecto,asistencia,calificaciones,alumnos}[tab]()).filter(Boolean));
@@ -314,7 +325,8 @@ function render(limpio){
 render();
 /* Datos: lo público sale de datos.json; lo que se edita se guarda en este navegador */
 const CLAVE="almanatec:"+CONFIG.id,PUB=["tareas","eventos","avisos"],oyentes={};
-let datos={actualizado:0};
+let datos={actualizado:0},publicado=0; /* fecha del datos.json que ve el grupo */
+const archivoPublico=()=>{const p={grupo:CONFIG.id,actualizado:datos.actualizado};PUB.forEach(c=>p[c]=datos[c]||{});return p};
 const leerLocal=()=>{try{return JSON.parse(localStorage.getItem(CLAVE)||(CONFIG.id==="1a-2026b"?localStorage.getItem("almanatec"):null))}catch(e){return null}};
 const emitir=c=>oyentes[c]?.({docs:Object.entries(datos[c]||{}).map(([id,v])=>({id,data:()=>v}))});
 function escribir(p,valor){
@@ -328,7 +340,6 @@ const doc=p=>({id:p.split("/").pop(),set:async v=>escribir(p,v),delete:async()=>
 const almacen={doc,collection:p=>({doc:id=>doc(p+"/"+(id||Date.now().toString(36)+Math.random().toString(36).slice(2,7))),add:async function(v){await this.doc().set(v)},onSnapshot:f=>{const c=p.split("/").pop();oyentes[c]=f;emitir(c)}})};
 function descargar(nombre,contenido){const a=h("a",{href:URL.createObjectURL(new Blob([JSON.stringify(contenido,null,1)],{type:"application/json"})),download:nombre});document.body.append(a);a.click();a.remove()}
 function respaldos(){
- const publico={grupo:CONFIG.id,actualizado:datos.actualizado};PUB.forEach(c=>publico[c]=datos[c]||{});
  const archivo=h("input",{type:"file",accept:".json,application/json",id:"f-archivo","aria-label":"Restaurar respaldo",onchange:async e=>{
   try{const d=JSON.parse(await e.target.files[0].text());if(!d||![...PUB,...PRIV].some(c=>c in d))throw 0;
    if(d.grupo&&d.grupo!==CONFIG.id)throw 0;
@@ -336,7 +347,7 @@ function respaldos(){
   catch(x){aviso("Ese archivo no es un respaldo de este grupo.")}}});
  return [h("h2",null,"Publicar y respaldar"),
   h("p",null,"Tus cambios están solo en este dispositivo. Para que el grupo los vea, descarga datos.json y súbelo a GitHub."),
-  h("div",{className:"fila"},h("button",{type:"button",className:"btn pri",textContent:"Descargar datos.json",onclick:()=>descargar("datos.json",publico)}),
+  h("div",{className:"fila"},h("button",{type:"button",className:"btn pri",textContent:"Descargar datos.json",onclick:()=>descargar("datos.json",archivoPublico())}),
    h("button",{type:"button",className:"btn",textContent:"Descargar respaldo privado",onclick:()=>descargar("respaldo-privado-"+CONFIG.id+".json",{...datos,grupo:CONFIG.id})})),
   h("p",{className:"mut"},"El respaldo privado incluye nombres, asistencia y calificaciones. No lo subas a GitHub."),
   h("p",null,"Restaurar respaldo: ",archivo)];
@@ -347,6 +358,7 @@ function respaldos(){
  if(remoto?.grupo&&remoto.grupo!==CONFIG.id)remoto=null;
  owner=location.hash==="#editar";
  const local=owner?leerLocal():null;
+ publicado=remoto?.actualizado||0;
  datos={actualizado:0,...remoto,...local};
  /* si datos.json es más nuevo (se editó desde otro dispositivo), gana en lo público */
  if(local&&remoto&&remoto.actualizado>(local.actualizado||0))[...PUB,"actualizado"].forEach(c=>datos[c]=remoto[c]);
@@ -357,6 +369,14 @@ function respaldos(){
  if(!remoto&&!local)aviso("Todavía no se encontró datos.json, así que no hay publicaciones.");
 })();
 addEventListener("hashchange",()=>location.reload());
+/* la app instalada no muestra la barra de direcciones: el modo editor necesita enlace */
+(()=>{const editando=location.hash==="#editar";document.querySelector("footer").append(" · ",h("a",{href:editando?"#":"#editar",textContent:editando?"Salir del modo editor":"Modo editor"}))})();
+/* instalación y uso sin conexión */
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+let oferta=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();oferta=e;$("instalar").hidden=false});
+addEventListener("appinstalled",()=>$("instalar").hidden=true);
+$("instalar").onclick=async()=>{if(!oferta)return;oferta.prompt();await oferta.userChoice;oferta=null;$("instalar").hidden=true};
 </script>
 </body>
 </html>

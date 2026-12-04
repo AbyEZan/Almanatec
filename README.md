@@ -8,7 +8,7 @@ Proyecto integrador para la materia de **Desarrollo Sustentable**
 | Carrera | Ingeniería en Ciberseguridad |
 | Grupo y periodo | 1A, agosto–diciembre 2026 |
 | Docente | Wendy Joseline Alonso del Angel |
-| Integrantes | Eber Abimael Salinas Santos,Andrew Alexander Salinas Prado,Angel Yaen Reyes Mendez,Bayron Guillermo Fernández Flores,Alan Hernández Martínez |
+| Integrantes | _[Escribe los nombres del equipo]_ |
 
 ## ¿Qué es un proyecto integrador?
 
@@ -91,6 +91,18 @@ El desarrollo sustentable busca cubrir las necesidades del presente sin comprome
 2. Edita `config.js`. Cambia `id`, `grupo`, `periodo`, `materias`, `horario` y los textos del proyecto.
 3. Reemplaza `datos.json` por: `{"actualizado":0,"tareas":{},"eventos":{},"avisos":{}}`
 4. Actualiza este README con los datos del nuevo grupo.
+
+## Instalar como aplicación
+
+Abre la página publicada en GitHub Pages.
+
+- **Android (Chrome):** botón **Instalar**, o menú ⋮ → **Instalar app** o **Agregar a pantalla principal**.
+- **iPhone o iPad (Safari):** **Compartir** → **Agregar a inicio**.
+- **Computadora (Chrome o Edge):** botón **Instalar** o icono de instalar en la barra de direcciones.
+
+Después de abrirla una vez con internet, también funciona sin conexión con la última información descargada.
+
+Archivos de la aplicación: `manifest.webmanifest`, `sw.js` y los iconos `icono-*.png`.
 
 ## Referencias
 

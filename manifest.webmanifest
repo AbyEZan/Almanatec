@@ -32,5 +32,35 @@
    "name": "Modo editor",
    "url": "./#editar"
   }
+ ],
+ "screenshots": [
+  {
+   "src": "captura-movil-inicio.png",
+   "sizes": "780x1560",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Inicio con el horario"
+  },
+  {
+   "src": "captura-movil-avisos.png",
+   "sizes": "780x1560",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Avisos del grupo"
+  },
+  {
+   "src": "captura-movil-proyecto.png",
+   "sizes": "780x1560",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Proyecto integrador"
+  },
+  {
+   "src": "captura-escritorio.png",
+   "sizes": "1280x720",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "Almanatec en computadora"
+  }
  ]
 }

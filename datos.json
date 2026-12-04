@@ -1,7 +1,14 @@
 {
  "grupo": "1a-2026b",
- "actualizado": 1796320404437,
- "tareas": {},
+ "actualizado": 1796351718020,
+ "tareas": {
+  "mx8dfkhw70h8u": {
+   "titulo": "Reporte de la practica de aplicaciones de la derivada",
+   "materia": "Calculo diferencial",
+   "fecha": "2026-12-07",
+   "detalle": ""
+  }
+ },
  "eventos": {},
  "avisos": {
   "mx7uses5igg65": {

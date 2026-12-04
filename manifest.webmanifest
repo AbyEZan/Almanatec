@@ -62,5 +62,6 @@
    "form_factor": "wide",
    "label": "Almanatec en computadora"
   }
- ]
+ ],
+ "orientation": "any"
 }

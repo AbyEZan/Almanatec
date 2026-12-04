@@ -77,7 +77,9 @@ li{background:var(--card);border-radius:18px;padding:12px;display:flex;flex-wrap
 .fecha{width:52px;padding:6px 0;border-radius:12px;background:var(--bg);text-align:center;font:700 12px/1.2 var(--mono);color:var(--acc);align-self:flex-start}
 .fecha b{display:block;font-size:20px}
 .info{flex:1 1 180px;min-width:0;overflow-wrap:anywhere;white-space:pre-line}
-.info>b{display:block}
+.info>b,.info>.mut{display:block}
+.detalle.corto{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mas-txt{background:none;border:0;color:var(--acc);font-size:13px;font-weight:700;padding:2px 0;cursor:pointer}
 .mut{color:var(--mut);font-size:13px}
 .pasado{opacity:.55}
 .vacio{color:var(--mut);background:var(--card);border-radius:18px;padding:22px;text-align:center}
@@ -288,7 +290,14 @@ function abrirHoja(c,id){
 
 /* ---------- listas ---------- */
 const insignia=f=>{const d=new Date(f+"T12:00");return h("div",{className:"fecha"},h("b",null,f?String(d.getDate()):"—"),f?d.toLocaleDateString("es-MX",{month:"short"}):"")};
-const tarjetaItem=(i,extra,clase)=>h("li",{className:clase||""},insignia(i.fecha),h("div",{className:"info"},h("b",null,i.titulo||""),h("span",{className:"mut"},[i.materia,i.indicacion&&"Indicada: "+fecha(i.indicacion)+" · Entrega: "+fecha(i.fecha),i.detalle].filter(Boolean).join("\n"))),extra);
+const abiertas=new Set();
+const tarjetaItem=(i,extra,clase)=>{
+ const meta=[i.materia,i.indicacion&&"Indicada: "+fecha(i.indicacion)+" · Entrega: "+fecha(i.fecha)].filter(Boolean).join("\n");
+ const det=i.detalle||"",largo=det.length>80||det.split("\n").length>2,abierta=abiertas.has(i.id);
+ return h("li",{className:clase||""},insignia(i.fecha),h("div",{className:"info"},h("b",null,i.titulo||""),
+  meta&&h("span",{className:"mut"},meta),
+  det&&h("span",{className:"mut detalle"+(largo&&!abierta?" corto":"")},det),
+  largo&&h("button",{type:"button",className:"mas-txt",textContent:abierta?"Ver menos":"Ver más",onclick:()=>{abierta?abiertas.delete(i.id):abiertas.add(i.id);render(true)}})),extra)};
 function publica(c){
  const s=SEC[c],h0=hoy(),av=c==="avisos",out=[];
  if(!av)out.push(h("div",{className:"segmentos"},...[["tareas","Tareas"],["eventos","Calendario"]].map(([k,t])=>{const b=h("button",{type:"button",textContent:t,onclick:()=>{if(k===tab)return;history.replaceState({tab:k},"");mostrar(k)}});if(k===c)b.setAttribute("aria-current","page");return b})));

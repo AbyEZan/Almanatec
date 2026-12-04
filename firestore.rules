@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* Solo estas cuentas pueden escribir y ver lo privado.
+       Copia el UID de cada editor desde Authentication → Users en la consola de Firebase. */
+    function editor() {
+      return request.auth != null &&
+        request.auth.uid in ["PEGA_AQUI_EL_UID_DEL_EDITOR"];
+    }
+
+    /* Público: cualquiera lee (sin cuenta); solo los editores escriben */
+    match /data/publico/{coleccion}/{id} {
+      allow read: if coleccion in ["tareas", "eventos", "avisos"];
+      allow write: if editor() && coleccion in ["tareas", "eventos", "avisos"];
+    }
+
+    /* Privado: alumnos, asistencia y calificaciones; solo editores */
+    match /data/privado/{coleccion}/{id} {
+      allow read, write: if editor() && coleccion in ["alumnos", "asistencia", "evaluaciones"];
+    }
+  }
+}

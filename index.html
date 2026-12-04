@@ -151,14 +151,16 @@ td input{width:80px}
 <main><div id="estado" role="status"></div><div id="sub"></div><div id="vista"></div></main>
 <button type="button" id="fab" class="fab" hidden></button>
 <dialog id="hoja"></dialog>
+<dialog id="acceso"></dialog>
 <div class="hojas" aria-hidden="true" hidden></div>
 <script src="config.js"></script>
+<script src="firebase-config.js"></script>
 <script src="temas.js"></script>
 <script>
 const S={tareas:[],eventos:[],avisos:[],alumnos:[],asistencia:[],evaluaciones:[]};
 const PRIV=["alumnos","asistencia","evaluaciones"];
 const ruta=c=>"data/"+(PRIV.includes(c)?"privado":"publico")+"/"+c;
-let db=null,owner=false,tab="inicio",edit=null,dia=hoy(),evalSel="",porBorrar="";
+let db=null,nube=null,owner=false,tab="inicio",edit=null,dia=hoy(),evalSel="",porBorrar="";
 const $=id=>document.getElementById(id);
 function hoy(){const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 function h(tag,props,...kids){const e=document.createElement(tag);for(const k in props||{}){const v=props[k];if(k.startsWith("on"))e[k]=v;else if(k in e)e[k]=v;else e.setAttribute(k,v)}e.append(...kids.filter(x=>x!=null&&x!==false));return e}
@@ -339,8 +341,10 @@ function mas(){
  const fila=(n,t,al)=>h("li",null,h("button",{type:"button",onclick:al},icono(n),t));
  const filas=[fila("proyecto","Proyecto integrador",()=>ir("proyecto"))];
  if(owner)filas.push(fila("asistencia","Asistencia",()=>ir("asistencia")),fila("calificaciones","Calificaciones",()=>ir("calificaciones")),fila("alumnos","Lista del grupo",()=>ir("alumnos")));
- filas.push(h("li",null,h("a",{href:owner?"#":"#editar"},icono("editar"),owner?"Salir del modo editor":"Modo editor")));
- return [h("ul",{className:"filas"},...filas),...(owner?respaldos():[]),h("p",{className:"mut"},[CONFIG.nombre+" 0.8 beta","proyecto integrador de "+CONFIG.materiaProyecto,CONFIG.grupo,CONFIG.periodo].join(" · "))];
+ filas.push(h("li",null,nube
+  ?h("button",{type:"button",onclick:()=>nube.usuario()?cerrarSesion():abrirAcceso()},icono("editar"),nube.usuario()?"Cerrar sesión":"Iniciar sesión (editores)")
+  :h("a",{href:owner?"#":"#editar"},icono("editar"),owner?"Salir del modo editor":"Modo editor")));
+ return [h("ul",{className:"filas"},...filas),...(owner?(nube?respaldosNube():respaldos()):[]),h("p",{className:"mut"},[CONFIG.nombre+" 0.9","proyecto integrador de "+CONFIG.materiaProyecto,CONFIG.grupo,CONFIG.periodo].join(" · "))];
 }
 
 function render(limpio){
@@ -350,7 +354,7 @@ function render(limpio){
  $("subtitulo").textContent=new Date().toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"});
  $("nav").replaceChildren(...PESTANAS.map(([k,t])=>{const b=h("button",{type:"button",onclick:()=>ir(k)},h("i",null,icono(k)),h("span",null,t));if(k===activa)b.setAttribute("aria-current","page");return b}));
  $("sub").replaceChildren();
- if(owner&&datos.actualizado>publicado)$("sub").append(h("div",{className:"pendiente",role:"status"},h("span",null,"Hay cambios que tu grupo todavía no ve. Descarga datos.json y súbelo a GitHub."),h("button",{type:"button",className:"btn pri",textContent:"Descargar datos.json",onclick:()=>descargar("datos.json",archivoPublico())})));
+ if(!nube&&owner&&datos.actualizado>publicado)$("sub").append(h("div",{className:"pendiente",role:"status"},h("span",null,"Hay cambios que tu grupo todavía no ve. Descarga datos.json y súbelo a GitHub."),h("button",{type:"button",className:"btn pri",textContent:"Descargar datos.json",onclick:()=>descargar("datos.json",archivoPublico())})));
  const fab=$("fab");fab.hidden=!(owner&&SEC[tab]);
  if(!fab.hidden){fab.replaceChildren(icono("mas1"),"Nuevo");fab.setAttribute("aria-label","Publicar "+SEC[tab].n);fab.onclick=()=>abrirHoja(tab)}
  const v=$("vista"),prev={},foco=document.activeElement?.id,carril=v.querySelector(".carril")?.scrollLeft;
@@ -392,7 +396,52 @@ function respaldos(){
   h("p",{className:"mut"},"El respaldo privado incluye nombres, asistencia y calificaciones. No lo subas a GitHub."),
   h("p",null,"Restaurar respaldo: ",archivo)];
 }
+/* ---------- nube (Firebase): inicio de sesión y copias ---------- */
+const errorAcceso=e=>({"auth/invalid-credential":"Correo o contraseña incorrectos.","auth/wrong-password":"Correo o contraseña incorrectos.","auth/user-not-found":"Correo o contraseña incorrectos.","auth/invalid-email":"Escribe un correo válido.","auth/too-many-requests":"Demasiados intentos. Espera unos minutos.","auth/network-request-failed":"Sin conexión. Inténtalo de nuevo."}[e?.code]||"No se pudo iniciar sesión.");
+function abrirAcceso(){
+ const d=$("acceso"),msg=h("p",{className:"peligro",role:"alert"});
+ const form=h("form",{onsubmit:async ev=>{ev.preventDefault();const v=Object.fromEntries(new FormData(form));msg.textContent="Entrando…";
+   try{await nube.entrar(v.correo.trim(),v.clave);history.replaceState(null,"",location.pathname+location.search);location.reload()}catch(e){msg.textContent=errorAcceso(e)}}},
+  campo("correo","Correo","email",{required:true,autocomplete:"username"}),
+  campo("clave","Contraseña","password",{required:true,autocomplete:"current-password"}),
+  h("button",{className:"btn pri",textContent:"Entrar"}),
+  h("button",{type:"button",className:"btn",textContent:"Cancelar",onclick:()=>d.close()}));
+ d.replaceChildren(h("h2",null,"Acceso de editores"),h("p",{className:"mut"},"Solo para quien administra el grupo. Para consultar no necesitas cuenta."),msg,form);
+ d.showModal();
+}
+async function cerrarSesion(){try{await nube.salir()}catch(e){}history.replaceState(null,"",location.pathname+location.search);location.reload()}
+const comoObjeto=c=>Object.fromEntries(S[c].map(({id,...r})=>[id,r]));
+async function subirANube(d){
+ let n=0;
+ for(const c of [...PUB,...PRIV])for(const [id,v] of Object.entries(d[c]||{})){await db.doc(ruta(c)+"/"+id).set(v);n++}
+ return n;
+}
+function respaldosNube(){
+ const archivo=h("input",{type:"file",accept:".json,application/json",id:"f-archivo","aria-label":"Importar archivo .json",onchange:async e=>{
+  try{const d=JSON.parse(await e.target.files[0].text());if(!d||![...PUB,...PRIV].some(c=>c in d))throw 0;
+   if(d.grupo&&d.grupo!==CONFIG.id)throw 0;
+   const n=await subirANube(d);aviso("Se importaron "+n+" elementos a la nube.")}
+  catch(x){aviso("Ese archivo no es de este grupo o no se pudo importar.")}e.target.value=""}});
+ return [h("h2",null,"Respaldo"),
+  h("p",null,"Lo que publicas se guarda en la nube y tu grupo lo ve al instante. Ya no hace falta subir datos.json a GitHub."),
+  h("div",{className:"fila"},h("button",{type:"button",className:"btn pri",textContent:"Descargar respaldo privado",onclick:()=>descargar("respaldo-privado-"+CONFIG.id+".json",{grupo:CONFIG.id,...Object.fromEntries([...PUB,...PRIV].map(c=>[c,comoObjeto(c)]))})})),
+  h("p",{className:"mut"},"El respaldo incluye nombres, asistencia y calificaciones. No lo subas a GitHub."),
+  h("p",null,"Importar a la nube (datos.json o un respaldo): ",archivo)];
+}
+async function iniciarNube(){
+ owner=await nube.esEditor();
+ if(nube.usuario()&&!owner)aviso("Esta cuenta no tiene permiso de editor.");
+ db=nube.db;
+ for(const k of Object.keys(S)){if(PRIV.includes(k)&&!owner)continue;
+  db.collection(ruta(k)).onSnapshot(s=>{S[k]=s.docs.map(x=>({id:x.id,...structuredClone(x.data())}));render()},()=>aviso("No se pudo leer «"+k+"» desde la nube."))}
+ render();animarEntrada();
+ if(location.hash==="#editar"&&!nube.usuario())abrirAcceso();
+}
 (async()=>{
+ if(typeof FIREBASE_CONFIG!=="undefined"&&FIREBASE_CONFIG){
+  try{nube=await (await import("./nube.js")).iniciar(FIREBASE_CONFIG)}catch(e){nube=null;aviso("No se pudo conectar con la nube. Se muestra la copia local.")}
+  if(nube)return iniciarNube();
+ }
  let remoto=null;
  try{const res=await fetch("datos.json",{cache:"no-store"});if(res.ok)remoto=await res.json()}catch(e){}
  if(remoto?.grupo&&remoto.grupo!==CONFIG.id)remoto=null;

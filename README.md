@@ -58,7 +58,21 @@ El desarrollo sustentable busca cubrir las necesidades del presente sin comprome
 - Modo editor con asistencia, calificaciones y lista del grupo, guardados solo en el navegador de quien edita.
 - Diseño adaptado a celular y computadora.
 
-**Tecnologías:** HTML, CSS y JavaScript, sin servidor propio.
+**Tecnologías:** HTML, CSS y JavaScript, sin servidor propio. Desde la versión 0.9, base de datos e inicio de sesión con Firebase (opcional).
+
+## Base de datos e inicio de sesión (versión 0.9)
+
+Con Firebase, las tareas, el calendario y los avisos se guardan en la nube y el grupo los ve al instante, sin subir `datos.json`. Cualquiera consulta sin cuenta; solo los editores inician sesión con correo y contraseña. Asistencia, calificaciones y lista del grupo quedan en una zona privada que las reglas de Firestore solo dejan leer a los editores.
+
+1. Crea un proyecto en [console.firebase.google.com](https://console.firebase.google.com) y registra una **app web**. Copia el objeto `firebaseConfig` en `firebase-config.js`.
+2. **Authentication → Sign-in method:** activa *Correo electrónico/contraseña*.
+3. **Authentication → Settings → Authorized domains:** agrega `tuusuario.github.io`.
+4. **Authentication → Users → Add user:** crea la cuenta del editor y copia su **UID**.
+5. **Firestore Database:** créala en modo producción y, en la pestaña **Reglas**, pega `firestore.rules` cambiando `PEGA_AQUI_EL_UID_DEL_EDITOR` por el UID. Publica las reglas.
+6. Sube los cambios a GitHub. Abre la página con `#editar` o ve a **Más → Iniciar sesión (editores)**.
+7. Para pasar lo que ya tenías a la nube: **Más → Importar a la nube** y elige tu `datos.json` o un respaldo privado.
+
+La `apiKey` de Firebase es pública por diseño. La seguridad la dan las reglas: si las dejas con el UID de ejemplo, nadie podrá escribir. No compartas el correo y la contraseña del editor.
 
 ## Fases del proyecto
 
@@ -83,7 +97,10 @@ El desarrollo sustentable busca cubrir las necesidades del presente sin comprome
 |---|---|
 | `index.html` | La página completa |
 | `config.js` | Datos del grupo: nombre, periodo, materias, horario y textos del proyecto |
-| `datos.json` | Tareas, calendario y avisos publicados |
+| `datos.json` | Tareas, calendario y avisos publicados (modo sin nube) |
+| `firebase-config.js` | Datos de conexión de Firebase; con `null` se usa el modo sin nube |
+| `nube.js` | Conexión con Firebase Auth y Firestore |
+| `firestore.rules` | Reglas de seguridad que se pegan en la consola de Firebase |
 | `README.md` | Descripción del proyecto |
 
 ## Adaptar a un grupo nuevo

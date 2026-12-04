@@ -63,5 +63,24 @@
    "label": "Almanatec en computadora"
   }
  ],
- "orientation": "any"
+ "orientation": "any",
+ "categories": [
+  "education",
+  "productivity"
+ ],
+ "dir": "ltr",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "launch_handler": {
+  "client_mode": "auto"
+ },
+ "prefer_related_applications": false,
+ "related_applications": [
+  {
+   "platform": "play",
+   "id": "io.github.almanatec"
+  }
+ ]
 }
